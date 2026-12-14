@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>린클랜 네비</title>
+<style>
+:root{--bg:#171717;--pn:#222120;--pn2:#2b2927;--ln:#3a3632;--hd:#8d341f;--gold:#db9c52;--tx:#eee6da;--mu:#9d958a;--ok:#5fbf7a;--bad:#e06a5a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,"Malgun Gothic","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--hd);padding:12px 16px;display:flex;align-items:center;gap:8px}
+header b{font-size:17px;letter-spacing:-.3px;flex:1}
+header small{opacity:.75;font-size:11px}
+main{padding:12px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.card h2{margin:0;padding:10px 14px;font-size:13.5px;color:var(--gold);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:6px}
+.card h2 span{flex:1}
+.bd{padding:12px 14px}
+.row{display:flex;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+input[type=text]{flex:1;min-width:0;background:var(--pn2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:9px 10px;font-size:14px}
+button{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+button.pri{background:var(--gold);border-color:var(--gold);color:#1b1206}
+button.stop{background:#5b2a22;border-color:#7a382c;color:#ffd9cf}
+button.sm{padding:5px 9px;font-size:12px}
+button:active{filter:brightness(1.2)}
+.st{font-size:12.5px;color:var(--mu);margin-top:8px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.big{display:flex;align-items:baseline;gap:10px;padding:4px 0 8px}
+.big .lv{font-size:15px;color:var(--gold);font-weight:700}
+.big .pct{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.big .tm{margin-left:auto;font-size:15px;color:var(--mu);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kv{background:var(--pn2);border-radius:8px;padding:8px 10px}
+.kv .k{font-size:11px;color:var(--mu)}
+.kv .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.kv.w{grid-column:1/-1}
+.goals{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.goals .kv .v{font-size:13px}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.items li:last-child{border-bottom:0}
+.items .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.items .c{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.items .t{color:var(--mu);font-size:11.5px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mu);font-size:13px;text-align:center;padding:14px 0}
+label.ck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+.foot{color:var(--mu);font-size:11px;text-align:center;padding:4px 0 16px}
+</style></head>
+<body>
+<header><b>린클랜 네비</b><small id="ver"></small></header>
+<main>
+  <section class="card"><h2><span>내 정보</span></h2><div class="bd">
+    <div class="row"><input type="text" id="char" placeholder="플레이 캐릭터명 (비우면 최근 접속 캐릭터)" autocomplete="off"><button id="saveChar">저장</button></div>
+    <div class="row"><button class="pri" id="login" style="flex:1">엔씨 로그인</button><button id="other">다른 계정</button></div>
+    <div class="st" id="link">로그인 대기중</div>
+  </div></section>
+
+  <section class="card"><h2><span>경험치</span><button class="sm" id="reset" style="display:none">초기화</button></h2><div class="bd">
+    <div class="big"><span class="lv" id="lv">-</span><span class="pct" id="pct">-</span><span class="tm" id="tm">00:00:00</span></div>
+    <div id="pre"><button class="pri" id="start" style="width:100%">사냥 시작</button>
+      <div class="st">시작을 누른 뒤부터 오른 경험치와 주운 아이템을 셉니다. 앱을 잠깐 꺼도 다시 열면 이어서 계산됩니다.</div></div>
+    <div id="on" style="display:none">
+      <div class="grid">
+        <div class="kv"><div class="k">획득 %</div><div class="v" id="gp">-</div></div>
+        <div class="kv"><div class="k">시간당 %</div><div class="v" id="rp">-</div></div>
+        <div class="kv"><div class="k">시간당 경험치</div><div class="v" id="rn">-</div></div>
+        <div class="kv"><div class="k">총 획득 경험치</div><div class="v" id="gn">-</div></div>
+        <div class="kv"><div class="k">12시간 예상</div><div class="v" id="h12">-</div></div>
+        <div class="kv"><div class="k">24시간 예상</div><div class="v" id="h24">-</div></div>
+        <div class="kv w"><div class="k">다음 레벨까지</div><div class="v" id="nx">-</div></div>
+      </div>
+      <div class="goals" id="goals"></div>
+    </div>
+  </div></section>
+
+  <section class="card"><h2><span>습득한 아이템</span><small id="icnt" style="color:var(--mu);font-weight:400"></small></h2><div class="bd">
+    <div class="st" id="adena" style="margin:0 0 6px;display:none"></div>
+    <ul class="items" id="items"></ul>
+  </div></section>
+
+  <section class="card"><div class="bd">
+    <label class="ck"><input type="checkbox" id="keep"> 앱 켜 두는 동안 화면 꺼지지 않게</label>
+    <div class="row" style="margin-top:10px"><button id="home" style="flex:1">리니지 클래식 홈페이지 보기</button><button id="now">지금 새로 받기</button></div>
+  </div></section>
+  <div class="foot">경험치는 10초, 아이템은 30초마다 리니지 클래식 홈페이지에서 받습니다 (앱이 화면에 있을 때만).</div>
+</main>
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var N = window.Navi || { login:function(){}, otherAccount:function(){}, showHome:function(){}, setChar:function(){}, getChar:function(){ return ''; }, refresh:function(){}, keepOn:function(){}, isKeepOn:function(){ return false; }, version:function(){ return 'test'; } };
+/* 리니지 클래식 누적 경험치 — 목표 레벨 L 은 CUM[L-1] 이상이면 도달 (PC 네비와 같은 표) */
+var CUM = { 39:169613355, 44:351548151, 49:563020003, 51:669613354, 54:1788031501 }, GOALS = [45, 50, 52, 55];
+var S = load('navi_s') || null, cur = null, lastErr = '', loginNeed = false;
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem('navi_s', JSON.stringify(S)); } catch(e){} }
+function num(v){ return v == null || !isFinite(v) ? '-' : Math.round(v).toLocaleString('ko-KR'); }
+function p4(v){ return v == null || !isFinite(v) ? '-' : v.toFixed(4) + '%'; }
+function hms(ms){ ms = Math.max(0, ms); var s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(function(x){ return String(x).padStart(2, '0'); }).join(':'); }
+function clock(t){ var d = new Date(t); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function(x){ return String(x).padStart(2, '0'); }).join(':'); }
+function dur(h){ if (!(h > 0) || !isFinite(h)) return '-'; if (h >= 48) { var d = Math.floor(h / 24); return d.toLocaleString('ko-KR') + '일 ' + Math.floor(h - d * 24) + '시간'; }
+  var m = Math.round(h * 60); return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분'; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+
+/* 앱 → 화면 */
+window.onNC = function(json){ var r; try { r = JSON.parse(json); } catch(e){ return; }
+  if (r.type === 'exp') onExp(r);
+  else if (r.type === 'inv') onInv(r);
+  else if (r.type === 'login') { loginNeed = true; cur = null; }
+  else if (r.type === 'ready') { loginNeed = false; }
+  render(); };
+
+function onExp(r){
+  if (!r.ok) { lastErr = r.err; if (r.login) loginNeed = true; return; }
+  loginNeed = false; lastErr = ''; cur = r;
+  if (!S) return;
+  if (S.char && r.char !== S.char) { lastErr = '캐릭터가 바뀌었어요 (' + S.char + ' → ' + r.char + ') · 초기화 후 다시 시작'; return; }
+  S.last = { pct:r.pct, lv:r.level, raw:r.exp, at:r.at }; save(); }
+
+function onInv(r){
+  if (!r.ok) { lastErr = r.err; if (r.login) loginNeed = true; return; }
+  if (!S || (S.char && r.char !== S.char)) return;
+  var cnt = {}, nm = {};
+  r.items.forEach(function(x){ cnt[x.k] = (cnt[x.k] || 0) + x.c; nm[x.k] = x.n; });
+  if (!S.base) { S.base = cnt; S.adena0 = r.adena; S.gained = {}; }
+  Object.keys(cnt).forEach(function(k){ var d = cnt[k] - (S.base[k] || 0), g = S.gained[k];
+    if (d > 0) { if (!g || d > g.c) S.gained[k] = { n:nm[k], c:d, t:(g && d <= g.c) ? g.t : r.at }; }
+    else if (g) delete S.gained[k]; });                 /* 다시 줄어 처음보다 같거나 적으면 (사용 · 판매) 목록에서 뺌 */
+  Object.keys(S.gained).forEach(function(k){ if (!(k in cnt)) delete S.gained[k]; });
+  S.adena = r.adena; S.invAt = r.at; save(); }
+
+function start(){
+  if (!cur) { alert('경험치를 아직 못 받았어요. [엔씨 로그인] 후 잠시 기다려 주세요.'); return; }
+  S = { char:cur.char, t0:Date.now(), pct0:cur.pct, lv0:cur.level, raw0:cur.exp || null, last:{ pct:cur.pct, lv:cur.level, raw:cur.exp, at:cur.at }, base:null, gained:{} };
+  save(); N.refresh(); render(); }
+
+function render(){
+  var c = N.getChar ? N.getChar() : '';
+  var src = S && S.last ? S.last : cur;
+  $('lv').textContent = src && src.lv != null ? 'Lv.' + src.lv : (cur ? 'Lv.' + cur.level : '-');
+  $('pct').textContent = cur ? p4(cur.pct) : (src ? p4(src.pct) : '-');
+  var link = $('link');
+  if (loginNeed) { link.textContent = '로그인 대기중 · [엔씨 로그인]을 눌러 주세요'; link.className = 'st bad'; }
+  else if (lastErr) { link.textContent = lastErr; link.className = 'st bad'; }
+  else if (cur) { link.textContent = '리니지클래식 연동중 · ' + cur.char + (cur.server ? ' · ' + cur.server : '') + ' · ' + clock(cur.at) + ' 받음'; link.className = 'st ok'; }
+  else { link.textContent = '로그인 대기중'; link.className = 'st'; }
+  $('pre').style.display = S ? 'none' : ''; $('on').style.display = S ? '' : 'none'; $('reset').style.display = S ? '' : 'none';
+  if (S) {
+    var L = S.last, hrs = (L.at - S.t0) / 3600000;
+    var gp = (L.lv - S.lv0) * 100 + (L.pct - S.pct0), rp = hrs > 0 ? gp / hrs : null;
+    $('gp').textContent = (gp >= 0 ? '+' : '') + gp.toFixed(4) + '%'; $('rp').textContent = rp == null ? '-' : rp.toFixed(4) + '%';
+    var gn = S.raw0 != null && L.raw ? L.raw - S.raw0 : null, rn = gn != null && hrs > 0 ? gn / hrs : null;
+    $('gn').textContent = num(gn); $('rn').textContent = num(rn);
+    $('h12').textContent = rn == null ? '-' : num(rn * 12); $('h24').textContent = rn == null ? '-' : num(rn * 24);
+    $('nx').textContent = rp > 0 ? dur((100 - L.pct) / rp) : '-';
+    $('goals').innerHTML = GOALS.map(function(g){ var need = L.raw ? CUM[g - 1] - L.raw : null;
+      var v = need == null ? '-' : need <= 0 ? '달성' : rn > 0 ? dur(need / rn) : '-';
+      return '<div class="kv"><div class="k">' + g + '레벨까지</div><div class="v">' + v + '</div></div>'; }).join('');
+    var ks = Object.keys(S.gained || {}).sort(function(a, b){ return S.gained[b].t - S.gained[a].t; });
+    $('icnt').textContent = S.base ? ks.length + '종' : '';
+    $('items').innerHTML = !S.base ? '<li class="empty">인벤토리를 받는 중…</li>' : ks.length ? ks.map(function(k){ var g = S.gained[k];
+      return '<li><span class="n">' + esc(g.n) + '</span><span class="c">+' + g.c.toLocaleString('ko-KR') + '</span><span class="t">' + clock(g.t) + '</span></li>'; }).join('')
+      : '<li class="empty">아직 새로 주운 아이템이 없어요</li>';
+    var ad = S.base && S.adena != null ? S.adena - S.adena0 : null;
+    $('adena').style.display = ad ? '' : 'none'; if (ad) $('adena').textContent = '아데나 ' + (ad > 0 ? '+' : '') + ad.toLocaleString('ko-KR');
+  } else { $('items').innerHTML = '<li class="empty">[사냥 시작]을 누르면 그 뒤로 주운 아이템이 여기 나옵니다</li>'; $('icnt').textContent = ''; $('adena').style.display = 'none'; }
+}
+setInterval(function(){ $('tm').textContent = S ? hms(Date.now() - S.t0) : '00:00:00'; }, 1000);
+
+$('char').value = N.getChar ? N.getChar() : '';
+$('saveChar').onclick = function(){ N.setChar($('char').value.trim()); cur = null; lastErr = ''; render(); $('char').blur(); };
+$('login').onclick = function(){ N.login(); };
+$('other').onclick = function(){ if (confirm('지금 로그인을 지우고 다른 엔씨 계정으로 로그인할까요?')) { cur = null; N.otherAccount(); render(); } };
+$('start').onclick = start;
+$('reset').onclick = function(){ if (confirm('경험치 기록과 습득 아이템 목록을 지우고 처음으로 돌릴까요?')) { S = null; save(); render(); } };
+$('home').onclick = function(){ N.showHome(); };
+$('now').onclick = function(){ N.refresh(); };
+$('keep').checked = N.isKeepOn(); $('keep').onchange = function(){ N.keepOn(this.checked); };
+$('ver').textContent = 'v' + N.version();
+render();
+</script>
+</body></html>
